@@ -1460,7 +1460,7 @@ ApplicationWindow {
                 objectName: "playbackBar"
                 Accessible.role: Accessible.Pane
                 Accessible.name: "Playback"
-                Layout.fillWidth: true; Layout.preferredHeight: playerLayout.twoRow ? 136 : 112; color: window.washed(Theme.container); radius: Theme.shapeExtraLarge
+                Layout.fillWidth: true; Layout.preferredHeight: playerLayout.twoRow ? 148 : 124; color: window.washed(Theme.container); radius: Theme.shapeExtraLarge
                 // SmallIconButtonTokens gives each icon 40dp, and
                 // AppBarDsl.kt:312-346 reserves overflow room before measuring
                 // actions. Equal side slots centre transport. A 604dp inner
@@ -1526,12 +1526,13 @@ ApplicationWindow {
                             }
                             ColumnLayout {
                                 id: nowDetails
-                                Layout.fillWidth: true; Layout.minimumWidth: 100; Layout.maximumWidth: 220
+                                Layout.fillWidth: false; Layout.minimumWidth: 100; Layout.maximumWidth: 220
                                 spacing: 6; opacity: nowPresentation.fade*window.coverDetailsOpacity; transform: Translate { x: nowPresentation.offset }
                                 AbstractButton { objectName: "nowTitle"; Layout.fillWidth: true; implicitHeight: 24; focusPolicy: Qt.StrongFocus; enabled: app.currentIndex>=0; Accessible.name: "Now playing: " + (app.current.title || "Nothing playing"); onClicked: window.activateSide("now"); contentItem: MatchText { revealFocused: parent.activeFocus; sourceText: nowPresentation.shown.title || "Nothing playing"; font.pixelSize: Theme.titleMedium; emphasized: true } background: Item { MFocusRing { targetRadius: Theme.shapeExtraSmall; visible: parent.parent.visualFocus } } }
                                 AbstractButton { Layout.fillWidth: true; implicitHeight: 24; focusPolicy: Qt.StrongFocus; enabled: !!app.current.artistId; Accessible.name: "Go to " + (app.current.artist || "artist"); onClicked: app.open(window.relatedItem(app.current,"artist")); contentItem: MatchText { revealFocused: parent.activeFocus; sourceText: nowPresentation.shown.artist || ""; color: Theme.muted; font.pixelSize: Theme.bodyMedium } background: Item { MFocusRing { targetRadius: Theme.shapeExtraSmall; visible: parent.parent.visualFocus } } }
                             }
                             MButton { id: likeButton; symbol: "heart"; tip: app.liked?"Unlike":"Like"; toggle: true; selected: app.liked; enabled: app.currentIndex>=0; visible: playerLayout.showLike; onClicked: app.toggleLike(app.current) }
+                            Item { Layout.fillWidth: true }
                         }
                     }
                     Item {
@@ -1574,7 +1575,7 @@ ApplicationWindow {
                         id: playerSeekRow
                         objectName: "playerSeekRow"
                         x: playerLayout.twoRow ? 0 : playerTransport.x
-                        y: playerLayout.twoRow ? 96 : 78
+                        y: playerLayout.twoRow ? 96 : 67
                         width: playerLayout.twoRow ? playerLayout.width : playerTransport.width
                         height: 28; spacing: 12
                         SungText { font.features: {"tnum": 1}; text: app.formatTime(app.position); color: Theme.muted; font.pixelSize: Theme.labelSmall; labelRole: true; Layout.preferredWidth: 34 }
@@ -2472,7 +2473,7 @@ ApplicationWindow {
                 ColumnLayout {
                     id: settingsGroup2; objectName:"settingsGroup2"
                     Layout.fillWidth:true;Layout.minimumWidth:0; spacing:12
-                    property bool hasMatches: settingsDialog.matches("Music folders import manage") || settingsDialog.matches("Update music folders automatically watch") || settingsDialog.matches("Start page Home local music server liked") || settingsDialog.matches("Customize Home sections order") || settingsDialog.matches("Listening sessions saved queues") || settingsDialog.matches("Listening statistics top artists albums time")
+                    property bool hasMatches: settingsDialog.matches("Music folders import manage") || settingsDialog.matches("Update music folders automatically watch") || settingsDialog.matches("Start page Home local music server liked") || settingsDialog.matches("Scroll speed wheel step reset") || settingsDialog.matches("Customize Home sections order") || settingsDialog.matches("Listening sessions saved queues") || settingsDialog.matches("Listening statistics top artists albums time")
                     visible: settingsDialog.searchQuery.trim() ? hasMatches : settingsDialog.category===2
                     SungText {objectName:"settingsLibraryHeading";heading: true;visible:!!settingsDialog.searchQuery.trim();text:"Library";font.pixelSize:Theme.titleLarge;emphasized: true;Layout.bottomMargin:8}
                     ColumnLayout {id:options2;objectName:"settingsRows2";Layout.fillWidth:true;Layout.minimumWidth:0;spacing:12
@@ -2480,6 +2481,23 @@ ApplicationWindow {
                 MSwitch { Layout.fillWidth:true;Layout.minimumWidth:0; text: "Update music folders automatically"; visible: settingsDialog.matches("Update music folders automatically watch"); checked: app.watchMusicFolders; onToggled: app.watchMusicFolders=checked }
                 SungText {text:"Start page";visible:settingsDialog.matches("Start page Home local music server liked");font.pixelSize:Theme.titleMedium;typeRole:"titleMedium"}
                 MSegmentedControl {Layout.fillWidth:true;Layout.minimumWidth:0;visible:settingsDialog.matches("Start page Home local music server liked");accessibleName:"Start page"; options:[{key:"home",label:"Home",name:"startPage_home"},{key:"files",label:"Local",name:"startPage_files"},{key:"server",label:"Server",name:"startPage_server"},{key:"favorites",label:"Liked",name:"startPage_favorites"}];value:app.startPage;onChosen:value=>app.startPage=value}
+                ColumnLayout {
+                    objectName: "scrollSpeedSetting"
+                    visible: settingsDialog.matches("Scroll speed wheel step reset"); Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 2
+                    RowLayout {
+                        Layout.fillWidth: true; spacing: 8
+                        SungText { text: "Scroll speed"; font.pixelSize: Theme.titleMedium; typeRole: "titleMedium"; Layout.fillWidth: true }
+                        SungText { objectName: "scrollSpeedValue"; text: app.scrollStep + " px"; color: Theme.muted; font.pixelSize: Theme.bodyMedium }
+                        MButton { objectName: "scrollSpeedReset"; text: "Reset"; enabled: app.scrollStep !== 80; onClicked: app.scrollStep = 80 }
+                    }
+                    SettingSlider {
+                        objectName: "scrollSpeedSlider"; Layout.fillWidth: true
+                        valueLabel: value + " px"
+                        from: 15; to: 500; stepSize: 5; snapMode: Slider.SnapAlways
+                        value: app.scrollStep; onMoved: app.scrollStep = Math.round(value)
+                        Accessible.name: "Scroll speed"
+                    }
+                }
                 MSettingRow {opens:true;text:"Customize Home";visible:settingsDialog.matches("Customize Home sections order");onClicked:{settingsDialog.close();app.home();homeEditor.open();}}
                 MSettingRow {opens:true;objectName:"sessionsButton";text:"Listening sessions";visible:settingsDialog.matches("Listening sessions saved queues");onClicked:{settingsDialog.close();sessionsDialog.open();}}
                 MSettingRow {opens:true;objectName:"listeningStatsButton";text:"Listening statistics";visible:settingsDialog.matches("Listening statistics top artists albums time");onClicked:{settingsDialog.close();statsDialog.open();}}

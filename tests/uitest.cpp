@@ -2538,7 +2538,7 @@ void runInteractionRefinementTests(Backend *b,QQuickWindow *w){
         qPrintable(QString("the wheel handler covers the viewport (%1x%2)")
                    .arg(wheelItem?wheelItem->width():-1,0,'f',0).arg(wheelItem?wheelItem->height():-1,0,'f',0)));
   if(scroller&&reach>=300){
-    const auto notch=260.0;  // MSmoothWheel's travel per notch
+    const auto notch=wheelItem->property("step").toReal();  // read from MSmoothWheel
     scroller->setProperty("contentY",0);QTest::qWait(120);
     wheelOn(scroller,QPoint(),QPoint(0,-120),Qt::NoModifier);
     QTest::qWait(60);const auto early=scroller->property("contentY").toReal();
@@ -2551,7 +2551,7 @@ void runInteractionRefinementTests(Backend *b,QQuickWindow *w){
     // A touchpad already sends the pixels the fingers moved, so those are put
     // on the view as they arrive rather than being animated a second time.
     const auto held=scroller->property("contentY").toReal();
-    wheelOn(scroller,QPoint(0,-48),QPoint(0,-120),Qt::NoModifier);
+    wheelOn(scroller,QPoint(0,-48),QPoint(),Qt::NoModifier);
     QTest::qWait(30);
     check(qAbs(scroller->property("contentY").toReal()-(held+48))<1,
           "touchpad pixels move the view one to one, with no glide of their own");

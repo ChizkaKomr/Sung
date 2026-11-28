@@ -26,7 +26,7 @@ Item {
     // per notch, since their lists are long and read by scanning rather than
     // by line. Three to four rows is about the point where a wheel covers an
     // album in one flick without losing your place.
-    property real step: 260
+    property real step: typeof app !== "undefined" ? app.scrollStep : 80
     // How long a notch takes to land. Material's effects springs are the ones
     // that never overshoot, and a scroll must not: passing the target would
     // run off the end of the content and snap back. The slow effects token is
@@ -128,11 +128,13 @@ Item {
         // back to Qt's line stepping.
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: event => {
-            // A touchpad reports pixels it actually moved, and sends them many
-            // times a second. Those go straight onto the view: no target, no
-            // animation, so the content tracks the fingers one to one and the
-            // platform's own momentum comes through unaltered.
-            if (event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0) {
+            const hasPixel = event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0
+            const hasAngle = event.angleDelta.x !== 0 || event.angleDelta.y !== 0
+            // True touchpad streams arrive with a scroll phase (or pixelDelta
+            // without discrete angle notches). Wayland compositors also set
+            // pixelDelta=15 alongside angleDelta=120 on mouse wheels with
+            // NoScrollPhase, so those must still glide.
+            if (hasPixel && (event.phase !== Qt.NoScrollPhase || !hasAngle)) {
                 event.accepted = root.moveNow(event.pixelDelta.y, event.pixelDelta.x)
                 return
             }

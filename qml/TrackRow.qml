@@ -163,7 +163,7 @@ ItemDelegate {
         // Material marks a chosen list item with the secondary container, the
         // same role that marks a chosen anything else. Picking rows out is not
         // an action, so it does not take the accent an action is offered in.
-        color: row.carried ? Theme.primaryContainer : row.selected ? Theme.secondaryContainer : row.motionRaised ? Theme.container : row.active ? Theme.high : row.hovered ? Theme.container : row.segmented ? Theme.container : "transparent"
+        color: row.carried ? Theme.primaryContainer : row.selected ? Theme.secondaryContainer : row.motionRaised ? Theme.container : row.active ? Theme.high : row.hovered ? Theme.container : row.segmented ? Theme.container : Qt.rgba(Theme.container.r, Theme.container.g, Theme.container.b, 0)
         // Rows meet their neighbours, so the ring is drawn on the row's own
         // edge rather than outside it, at Material's focus-ring width.
         border.width: row.keyboardCurrent ? Theme.focusRingWidth : 0; border.color: Theme.focusRing
@@ -257,6 +257,20 @@ ItemDelegate {
             active: row.active
             visible: active
             sourceComponent: PlayingIndicator { ink: row.titleInk }
+        }
+        MButton {
+            id: likeButton
+            property bool rowLiked: app.isLiked(row.track.id || "")
+            visible: row.track.kind !== "smart" && !!(row.track.videoId || row.track.localPath || row.track.serverSong)
+            opacity: rowLiked || row.hovered || row.pointerOver || likeButton.hovered ? 1 : 0
+            enabled: opacity > 0
+            symbol: "heart"
+            toggle: true
+            selected: rowLiked
+            tip: rowLiked ? "Remove from liked songs" : "Like song"
+            Accessible.name: (rowLiked ? "Unlike " : "Like ") + (row.track.title || "track")
+            ink: rowLiked ? Theme.primary : row.actionInk
+            onClicked: app.toggleLike(row.track)
         }
         // A row's trailing supporting text is label small
         // (ListTokens.ItemTrailingSupportingTextFont), not body small.

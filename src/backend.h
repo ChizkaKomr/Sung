@@ -166,6 +166,7 @@ class Backend : public QObject {
   Q_PROPERTY(bool compactDensity READ compactDensity WRITE setCompactDensity NOTIFY presentationChanged)
   Q_PROPERTY(bool sidebarNavigation READ sidebarNavigation WRITE setSidebarNavigation NOTIFY presentationChanged)
   Q_PROPERTY(QString startPage READ startPage WRITE setStartPage NOTIFY presentationChanged)
+  Q_PROPERTY(int scrollStep READ scrollStep WRITE setScrollStep NOTIFY presentationChanged)
   Q_PROPERTY(QStringList homeOrder READ homeOrder NOTIFY presentationChanged)
   Q_PROPERTY(QStringList hiddenHomeSections READ hiddenHomeSections NOTIFY presentationChanged)
   Q_PROPERTY(bool artworkAccent READ artworkAccent WRITE setArtworkAccent NOTIFY settingsChanged)
@@ -424,6 +425,8 @@ public:
   void setSidebarNavigation(bool value);
   QString startPage() const {return m_settings.value("startPage","home").toString();}
   void setStartPage(const QString &value);
+  int scrollStep() const {return qBound(15,m_settings.value("scrollStep",80).toInt(),600);}
+  void setScrollStep(int value);
   QStringList homeOrder() const {return m_settings.value("homeOrder").toStringList();}
   QStringList hiddenHomeSections() const {return m_settings.value("hiddenHomeSections").toStringList();}
   Q_INVOKABLE QVariantList homeSections(bool includeHidden=false) const;
