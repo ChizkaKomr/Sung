@@ -10,6 +10,7 @@
 #include <QCache>
 #include <QMutex>
 #include <QMutexLocker>
+#include <QMouseEvent>
 #include <QFile>
 #include <QFontDatabase>
 #include <QGuiApplication>
@@ -203,6 +204,26 @@ int main(int argc, char **argv) {
   if (engine.rootObjects().isEmpty())
     return 1;
   auto window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+  struct BackMouseFilter : public QObject {
+    QQuickWindow *m_window;
+    Backend *m_backend;
+    BackMouseFilter(QQuickWindow *w, Backend *b)
+        : QObject(w), m_window(w), m_backend(b) {}
+    bool eventFilter(QObject *obj, QEvent *ev) override {
+      if (ev->type() == QEvent::MouseButtonPress) {
+        auto *me = static_cast<QMouseEvent *>(ev);
+        if (me->button() == Qt::BackButton && m_backend->canBack()
+            && !m_window->property("modalOpen").toBool()
+            && !m_window->property("immersive").toBool()) {
+          QMetaObject::invokeMethod(m_window, "navigateBack");
+          return true;
+        }
+      }
+      return QObject::eventFilter(obj, ev);
+    }
+  };
+  if (window)
+    window->installEventFilter(new BackMouseFilter(window, &backend));
   // Reading the library and building the interface free a good deal of what
   // they allocate on the way; with 10,000 songs, 16 MiB on the desktop and 24
   // offscreen were still held for nothing once the window was up. The first

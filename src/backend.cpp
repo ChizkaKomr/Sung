@@ -1857,6 +1857,13 @@ QVariantList Backend::pins() const {
         found=true;break;
       }
       if(!found)continue;
+    } else if(item.value("kind")=="local-album"){
+      const auto rows=localGroupRows(item);
+      if(rows.isEmpty())continue;
+      item["count"]=rows.size();
+      QString art;
+      for(const auto &r:rows){const auto a=r.toMap().value("art").toString();if(!a.isEmpty()){art=a;break;}}
+      item["art"]=art;
     }
     visible.append(item);
   }
@@ -1868,18 +1875,27 @@ bool Backend::isPinned(const QVariantMap &item) const {
 }
 void Backend::togglePin(const QVariantMap &item) {
   const auto kind=item.value("kind").toString(),id=item.value("browseId",item.value("id")).toString();
-  if(!QStringList{"album","playlist","artist","local"}.contains(kind)||id.isEmpty()||item.value("title").toString().trimmed().isEmpty())return;
+  if(!QStringList{"album","playlist","artist","local","local-album"}.contains(kind)||id.isEmpty()||item.value("title").toString().trimmed().isEmpty())return;
+  if(kind=="local-album"&&item.value("groupKey").toString().isEmpty())return;
   for(int i=0;i<m_pins.size();++i)if(pinKey(m_pins[i].toMap())==pinKey(item)){
     m_pins.removeAt(i);emit libraryChanged();m_saveTimer.start();emit toast("Unpinned from Home");return;
   }
   if(m_pins.size()>=24){emit toast("Unpin an item before adding another");return;}
   QVariantMap pin{{"kind",kind},{"id",id},{"title",item.value("title").toString().left(120)}};
-  for(const auto &key:{"browseId","art","artist","source","server","remoteId"})if(item.contains(key))pin[key]=item.value(key).toString();
+  for(const auto &key:{"browseId","art","artist","source","server","remoteId","groupKey","year"})if(item.contains(key))pin[key]=item.value(key).toString();
   m_pins.prepend(pin);emit libraryChanged();m_saveTimer.start();emit toast("Pinned to Home");
 }
 QVariantMap Backend::collectionItem() const {
   if(m_page=="server" && QStringList{"album","artist","playlist"}.contains(m_request.value("mode").toString()))return m_server.item({{"id",m_request.value("remoteId")},{"name",m_title}},m_request.value("mode").toString());
   if(m_page=="local")return {{"id",m_libraryId},{"kind","local"},{"title",m_title},{"art",m_cover}};
+  if(m_page=="local-album"){
+    const auto id=m_request.value("id").toString();
+    if(id.isEmpty())return {};
+    QVariantMap item{{"id",id},{"kind","local-album"},{"groupKey",m_request.value("groupKey")},{"title",m_title},{"art",m_cover}};
+    if(!m_request.value("artist").toString().isEmpty())item["artist"]=m_request.value("artist");
+    if(!m_request.value("year").toString().isEmpty())item["year"]=m_request.value("year");
+    return item;
+  }
   if(!QStringList{"album","artist","playlist"}.contains(m_page)||m_request.value("id").toString().isEmpty())return {};
   return {{"id",m_request.value("id")},{"browseId",m_request.value("id")},{"kind",m_page},{"title",m_title},{"art",m_cover}};
 }

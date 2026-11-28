@@ -13,7 +13,7 @@ RowLayout {
     function openFrom(item){anchorItem=item||button;popup.open();}
     spacing:0
     MButton {id:button;objectName:control.buttonName;symbol:app.volume>0?"volume":"mute";tip:"Volume · "+Math.round(app.volume*100)+"%";selected:popup.visible;onClicked:control.openFrom(button)}
-    SeekBar {volumeMode:true;visible:control.showSlider;Layout.preferredWidth:66}
+    SeekBar {volumeMode:true;visible:control.showSlider;Layout.preferredWidth:168}
     Popup {
         id:popup;objectName:"volumePopup";parent:Overlay.overlay;width:264;height:184;padding:16;focus:true
         x:Math.max(12,Math.min(parent.width-width-12,control.anchorItem.mapToItem(parent,0,0).x-width+control.anchorItem.width))

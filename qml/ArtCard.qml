@@ -54,7 +54,7 @@ Item {
         tip: selected?"Unpin from Home":"Pin to Home"
         // Keep the contextual action in the tab order while focus crosses
         // from the cover to its other action, then hide it when focus leaves.
-        visible: !String(card.track.kind).startsWith("local-") && !(card.track.videoId || card.track.localPath) && (hover.hovered || openCard.activeFocus || cardAction.activeFocus || activeFocus || selected)
+        visible: card.track.kind !== "local-artist" && !(card.track.videoId || card.track.localPath) && (hover.hovered || openCard.activeFocus || cardAction.activeFocus || activeFocus || selected)
         onClicked: app.togglePin(card.track)
     }
     MatchText { anchors.top: art.bottom; anchors.topMargin: 12; width: parent.width; revealFocused: openCard.activeFocus; sourceText: card.track.title || ""; font.pixelSize: Theme.bodyLarge; emphasized: true }

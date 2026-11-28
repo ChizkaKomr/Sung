@@ -121,6 +121,15 @@ private slots:
     QVariantMap compilation;for(const auto &v:albums)if(v.toMap().value("artist")=="Compilation")compilation=v.toMap();
     QCOMPARE(compilation.value("count").toInt(),2);QCOMPARE(b.localGroupRows(compilation).first().toMap().value("id"),c.value("id"));
     b.library("local-albums");QCOMPARE(b.results()->count(),2);QSignalSpy unchanged(&b,&Backend::catalogChanged);emit b.libraryChanged();QCOMPARE(unchanged.count(),0);b.open(compilation);QCOMPARE(b.page(),QString("local-album"));QCOMPARE(b.results()->count(),2);QVERIFY(b.albumInfo().value("multipleDiscs").toBool());
+    const auto ci=b.collectionItem();
+    QCOMPARE(ci.value("id"),compilation.value("id"));QCOMPARE(ci.value("kind").toString(),QString("local-album"));QCOMPARE(ci.value("groupKey"),compilation.value("groupKey"));QCOMPARE(ci.value("title"),compilation.value("title"));QCOMPARE(ci.value("art").toString(),compilation.value("art").toString());
+    QVERIFY(!b.isPinned(ci));b.togglePin(ci);QVERIFY(b.isPinned(ci));QCOMPARE(b.pins().size(),1);
+    QCOMPARE(b.pins().first().toMap().value("count").toInt(),2);QCOMPARE(b.pins().first().toMap().value("groupKey"),compilation.value("groupKey"));
+    b.save();{Backend restored;restored.setWatchMusicFolders(false);QVERIFY(restored.isPinned(compilation));QCOMPARE(restored.pins().size(),1);}
+    b.open(b.pins().first().toMap());QCOMPARE(b.page(),QString("local-album"));QCOMPARE(b.results()->count(),2);b.back();
+    b.playCover(b.pins().first().toMap());QCOMPARE(b.queue()->count(),2);b.clearQueue();
+    const auto savedTracks=b.m_localTracks;b.m_localTracks.clear();QVERIFY(b.pins().isEmpty());QVERIFY(b.isPinned(compilation));
+    b.m_localTracks=savedTracks;QCOMPARE(b.pins().size(),1);b.togglePin(compilation);QVERIFY(!b.isPinned(compilation));QVERIFY(b.pins().isEmpty());
     b.m_localTracks.removeLast();emit b.libraryChanged();b.back();QCOMPARE(b.results()->count(),1);
     b.library("local-artists");QCOMPARE(b.results()->count(),1);b.open(b.results()->get(0));QCOMPARE(b.page(),QString("local-artist"));QCOMPARE(b.results()->count(),2);
     auto missing=a;missing["artist"]="";missing["albumArtist"]="";missing["album"]="";b.m_localTracks={missing};
@@ -138,7 +147,7 @@ private slots:
     {Backend restored;restored.setWatchMusicFolders(false);QCOMPARE(restored.playlists().first().toMap().value("customCover").toString(),cover);}
     b.resetPlaylistCover(id);QVERIFY(b.cover().isEmpty());QVERIFY(b.playlists().first().toMap().value("customCover").toString().isEmpty());
     b.setArtworkAccent(true);QVERIFY(b.artworkAccent());b.setArtworkAccent(false);QVERIFY(!b.artworkAccent());
-    b.m_localTracks.clear();b.m_playlists.clear();b.save();
+    b.m_localTracks.clear();b.m_playlists.clear();b.m_pins.clear();b.save();
   }
   void productFeatures() {
     const auto oldHelper=qgetenv("SUNG_HELPER"),oldPython=qgetenv("SUNG_PYTHON");
